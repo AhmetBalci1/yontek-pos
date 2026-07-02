@@ -1,0 +1,187 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model SubscriptionPlan {
+  id             String   @id @default(cuid())
+
+  code           String   @unique
+  name           String
+  description    String?
+
+  maxBranches    Int
+  maxUsers       Int
+  maxProducts    Int
+
+  monthlyPrice   Decimal @db.Decimal(10,2)
+  yearlyPrice    Decimal @db.Decimal(10,2)
+
+  sortOrder      Int      @default(0)
+  isDefault      Boolean  @default(false)
+  isActive       Boolean  @default(true)
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  companies      Company[]
+}
+enum Currency {
+  TRY
+  USD
+  EUR
+}
+
+enum Language {
+  TR
+  EN
+}
+model Company {
+  id                  String @id @default(cuid())
+
+  subscriptionPlanId  String
+  subscriptionPlan    SubscriptionPlan @relation(fields: [subscriptionPlanId], references: [id])
+
+  slug                String @unique
+
+  name                String
+  legalName           String?
+
+  taxNumber           String?
+  taxOffice           String?
+
+  email               String?
+  phone               String?
+
+  website             String?
+  logoUrl             String?
+
+  currency            Currency @default(TRY)
+  language            Language @default(TR)
+
+  timezone            String @default("Europe/Istanbul")
+
+  isActive            Boolean @default(true)
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  deletedAt           DateTime?
+
+  branches            Branch[]
+  users               User[]
+  roles               Role[]
+
+  @@index([subscriptionPlanId])
+}
+model Branch {
+  id        String   @id @default(cuid())
+
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  code      String
+  name      String
+
+  email     String?
+  phone     String?
+
+  address   String?
+  city      String?
+  district  String?
+  postalCode String?
+
+  latitude  Decimal? @db.Decimal(10,7)
+  longitude Decimal? @db.Decimal(10,7)
+
+  isActive  Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  users     User[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+}
+model Role {
+  id          String   @id @default(cuid())
+
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  name        String
+  description String?
+
+  isSystem    Boolean @default(false)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users        User[]
+  permissions  RolePermission[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+}
+model Permission {
+  id          String @id @default(cuid())
+
+  code        String @unique
+  name        String
+  description String?
+
+  roles       RolePermission[]
+}
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+model User {
+  id           String @id @default(cuid())
+
+  companyId    String
+  company      Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  branchId     String
+  branch       Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  roleId       String
+  role         Role @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  username     String
+  passwordHash String
+
+  firstName    String
+  lastName     String
+
+  email        String?
+  phone        String?
+
+  isActive     Boolean @default(true)
+
+  lastLoginAt  DateTime?
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  deletedAt    DateTime?
+
+  @@unique([companyId, username])
+  @@index([companyId])
+  @@index([branchId])
+  @@index([roleId])
+}
