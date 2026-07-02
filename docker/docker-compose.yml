@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: yontek-postgres
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: yontek
+      POSTGRES_PASSWORD: yontek123
+      POSTGRES_DB: yontek_pos
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: yontek-redis
+
+    restart: unless-stopped
+
+    ports:
+      - "6379:6379"
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: yontek-pgadmin
+
+    restart: unless-stopped
+
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@yontek.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+
+    ports:
+      - "5050:80"
+
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
