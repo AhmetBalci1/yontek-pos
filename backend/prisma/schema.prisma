@@ -50,6 +50,8 @@ model Company {
   subscriptionPlanId  String
   subscriptionPlan    SubscriptionPlan @relation(fields: [subscriptionPlanId], references: [id])
 
+  code                String @unique
+
   slug                String @unique
 
   name                String
@@ -69,8 +71,10 @@ model Company {
 
   timezone            String @default("Europe/Istanbul")
 
+  status CompanyStatus    @default(ACTIVE)
   isActive            Boolean @default(true)
 
+  trialEndsAt         DateTime?
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
   deletedAt           DateTime?
@@ -79,8 +83,15 @@ model Company {
   users               User[]
   roles               Role[]
 
+  
+
   @@index([subscriptionPlanId])
 }
+enum CompanyStatus {
+    ACTIVE
+    SUSPENDED
+    TRIAL
+  }
 model Branch {
   id        String   @id @default(cuid())
 
@@ -173,7 +184,13 @@ model User {
 
   isActive     Boolean @default(true)
 
-  lastLoginAt  DateTime?
+  // Güvenlik
+  failedLoginAttempts Int @default(0)
+  lockedUntil         DateTime?
+
+  // Takip
+  lastLoginAt         DateTime?
+  passwordChangedAt   DateTime?
 
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

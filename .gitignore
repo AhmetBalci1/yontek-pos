@@ -1,0 +1,32 @@
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.local
+
+# Node
+node_modules/
+
+# Build
+dist/
+coverage/
+
+# Prisma
+generated/
+
+# Docker
+docker/data/
+
+# OS
+*.swp
